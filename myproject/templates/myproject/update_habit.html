@@ -1,0 +1,16 @@
+<div id="habit-{{ habit.id }}" class="content-card">
+    <div class="auth-header">
+        <h2 class="section-title">Update Habit</h2>
+        <p class="muted-text">Adjust your habit details and save changes.</p>
+    </div>
+
+    <form
+        hx-post="{% url 'update_habit' habit.slug %}"
+        hx-target="#habit-{{ habit.id }}"
+        hx-swap="outerHTML"
+        class="form-card">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn-primary">Save</button>
+    </form>
+</div>

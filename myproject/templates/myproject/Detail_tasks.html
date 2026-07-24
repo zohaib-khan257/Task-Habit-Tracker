@@ -1,0 +1,13 @@
+{% extends 'myproject/base.html' %}
+
+{% block title %}{{ task.name}}{% endblock %}
+
+{% block content %}
+
+    <h2>Tasks</h2>
+            <p>Name : {{ tasks.name }}</p>
+            <p>Note : {{ tasks.note }}</p>
+            <p>Priority : {{ tasks.get_priority_display }}</p>
+            <p>Date : {{ tasks.date }}<p>
+
+{% endblock %}

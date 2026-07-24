@@ -1,0 +1,48 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Document{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'myproject/css/style.css' %}">
+
+    <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+    <script>
+        document.body.addEventListener('htmx:configRequest', (event) => {
+            event.detail.headers['X-CSRFToken'] = '{{ csrf_token }}';
+        });
+    </script>
+</head>
+<body>
+    <div class="app-shell">
+        <header class="topbar">
+            <a href="{% url 'list' %}" class="brand-link">
+                <h1>Task & Views</h1>
+                <p class="brand-subtitle">Professional habit & task manager</p>
+            </a>
+
+            <div class="user-panel">
+                {% if user.is_authenticated %}
+                    <p>Welcome, {{ user.username }}!</p>
+                    <a href="{% url 'profile' %}"><button class="btn-secondary">Profile</button></a>
+                    <a href="{% url 'calendar_history' %}"><button class="btn-outline">Calendar History</button></a>
+                    <form method="POST" action="{% url 'logout' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-danger">Logout</button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'login' %}"><button class="btn-primary">Login</button></a>
+                    <a href="{% url 'register' %}"><button class="btn-secondary">Register</button></a>
+                {% endif %}
+            </div>
+        </header>
+
+        {% block content %}{% endblock %}
+    </div>
+
+    <script src="{% static 'myproject/js/script.js' %}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</body>
+</html>

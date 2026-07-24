@@ -1,0 +1,53 @@
+{% extends 'myproject/base.html' %}
+
+{% block title %}Calendar History{% endblock %}
+
+{% block content %}
+    <section class="content-card">
+        <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:18px;">
+            <a href="{% url 'list' %}"><button class="btn-secondary">Back to Dashboard</button></a>
+            <a href="?month={{ prev_month.month }}&year={{ prev_month.year }}"><button class="btn-outline">Previous Month</button></a>
+            <h3 style="margin:0;">{{ month_name }}</h3>
+            <a href="?month={{ next_month.month }}&year={{ next_month.year }}"><button class="btn-outline">Next Month</button></a>
+        </div>
+
+        <table class="calendar-table">
+            <thead>
+                <tr>
+                    <th>Mon</th>
+                    <th>Tue</th>
+                    <th>Wed</th>
+                    <th>Thu</th>
+                    <th>Fri</th>
+                    <th>Sat</th>
+                    <th>Sun</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for week in calendar_grid %}
+                    <tr>
+                        {% for day in week %}
+                            <td class="calendar-day {% if not day.is_current_month %}outside-month{% endif %}">
+                                <div class="date-badge">{{ day.date|date:"d" }}</div>
+
+                                {% for item in day.items %}
+                                    <div class="calendar-item {% if item.type == 'task' %}task-item{% else %}habit-item{% endif %}">
+                                        <strong>{{ item.type|title }}</strong><br>
+                                        {{ item.name }}
+                                        {% if item.completed %}
+                                            <span>(Completed)</span>
+                                        {% else %}
+                                            <span>(Pending)</span>
+                                        {% endif %}
+                                    </div>
+                                {% empty %}
+                                    <div class="empty-state">No items</div>
+                                {% endfor %}
+                            </td>
+                        {% endfor %}
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+{% endblock %}

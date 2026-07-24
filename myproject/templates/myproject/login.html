@@ -1,0 +1,18 @@
+{% extends 'myproject/base.html' %}
+
+{% block title %}Login{% endblock %}
+
+{% block content %}
+    <section class="content-card auth-card">
+        <div class="auth-header">
+            <h2 class="section-title">Welcome back</h2>
+            <p class="muted-text">Sign in to continue managing your habits and tasks.</p>
+        </div>
+
+        <form method="POST" class="form-card">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit" class="btn-primary">Login</button>
+        </form>
+    </section>
+{% endblock %}

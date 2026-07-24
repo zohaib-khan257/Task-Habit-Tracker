@@ -1,0 +1,160 @@
+{% extends 'myproject/base.html' %}
+
+{% block title %}Habits & Tasks{% endblock %}
+
+{% block content %}
+
+    {% if user.is_authenticated %}
+    <section class="content-card">
+        <h3 class="section-title">Weekly Summary</h3>
+        <div class="summary-grid">
+            {% for item in week %}
+                <div class="summary-tile">
+                    <strong>{{ item.day_name }}</strong>
+                    <span>{{ item.total }} habits</span>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="content-card">
+        <h3 class="section-title">Daily Summary</h3>
+        <div class="summary-grid">
+            {% for item in today %}
+                <div class="summary-tile">
+                    <strong>{{ item.date }}</strong>
+                    <span>{{ item.total }} habits</span>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <section class="content-card">
+        <h2 class="section-title">Habits</h2>
+        <div class="list-stack">
+            <div>
+                <a href="{% url 'create_habit'%}"><button class="btn-primary">Create Habit</button></a>
+                <h3 class="section-title">Today Habits</h3>
+                <ul>
+                    {% for habit in today_habits %}
+                        {% include "myproject/habit.html" with today=True %}
+                    {% empty %}
+                        <li class="empty-state">No habits yet.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <div>
+                <h3 class="section-title">Due Habits</h3>
+                <ul>
+                    {% for habit in due_habits %}
+                        {% include "myproject/habit.html" %}
+                    {% empty %}
+                        <li class="empty-state">No habits yet.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <div>
+                <h3 class="section-title">Upcoming Habits</h3>
+                <ul>
+                    {% for habit in upcomming_habits %}
+                        {% include "myproject/habit.html" %}
+                    {% empty %}
+                        <li class="empty-state">No habits yet.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section class="content-card">
+        <h2 class="section-title">Tasks</h2>
+        <div class="list-stack">
+            <div>
+                <a href="{% url 'create_task'%}"><button class="btn-primary">Create Task</button></a>
+                <h3 class="section-title">Today Task</h3>
+                <ul>
+                    {% for task in today_tasks %}
+                        {% include "myproject/task.html" with today=True %}
+                    {% empty %}
+                        <li class="empty-state">No Tasks yet.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <div>
+                <h3 class="section-title">Due Task</h3>
+                <ul>
+                    {% for task in due_tasks %}
+                        {% include "myproject/task.html" %}
+                    {% empty %}
+                        <li class="empty-state">No Tasks yet.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <div>
+                <h3 class="section-title">Upcoming Task</h3>
+                <ul>
+                    {% for task in upcomming_tasks %}
+                        {% include "myproject/task.html" %}
+                    {% empty %}
+                        <li class="empty-state">No Tasks yet.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section class="content-card">
+        <div class="metrics-row">
+            <div class="metric-card">
+                <h3 class="section-title">Daily Habit Summary</h3>
+                <canvas id="dailyChart"></canvas>
+            </div>
+
+            <div class="metric-card">
+                <h3 class="section-title">Weekly Habit Summary</h3>
+                <canvas id="weeklyChart"></canvas>
+            </div>
+
+            <div class="metric-card">
+                <h3 class="section-title">Task Completion</h3>
+                <canvas id="taskChart"></canvas>
+            </div>
+        </div>
+    </section>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        const dailyLabels = {{ daily_labels|safe }};
+        const dailyData = {{ daily_data|safe }};
+        new Chart(document.getElementById('dailyChart'), {
+            type: 'bar',
+            data: { labels: dailyLabels, datasets: [{ label: 'Completed Habits', data: dailyData, backgroundColor: '#2563eb' }] },
+            options: { responsive: true, maintainAspectRatio: true, scales: { y: { beginAtZero: true } } }
+        });
+
+        const weeklyLabels = {{ weekly_labels|safe }};
+        const weeklyData = {{ weekly_data|safe }};
+        new Chart(document.getElementById('weeklyChart'), {
+            type: 'bar',
+            data: { labels: weeklyLabels, datasets: [{ label: 'Habits per weekday', data: weeklyData, backgroundColor: '#14b8a6' }] },
+            options: { responsive: true, maintainAspectRatio: true, scales: { y: { beginAtZero: true } } }
+        });
+
+        const taskData = {{ task_chart_data|safe }};
+        new Chart(document.getElementById('taskChart'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Completed', 'Pending'],
+                datasets: [{ data: taskData, backgroundColor: ['#16a34a', '#f59e0b'] }]
+            },
+            options: { responsive: true, maintainAspectRatio: true }
+        });
+    </script>
+
+{% endblock %}

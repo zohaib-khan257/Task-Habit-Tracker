@@ -1,0 +1,39 @@
+<div id="task-{{ task.id }}" class="task-card">
+    <div class="item-title">
+        <a href="{% url 'tasks_detail' task.slug %}">{{ task.name }}</a>
+    </div>
+
+    <p class="item-meta">Priority: {{ task.get_priority_display }}</p>
+
+    <div class="item-actions">
+        <button class="btn-secondary"
+            hx-get="{% url 'update_task' task.slug %}"
+            hx-target="#task-{{ task.id }}"
+            hx-swap="outerHTML">
+            Edit
+        </button>
+
+        <button class="btn-danger"
+            hx-delete="{% url 'delete_task' task.slug %}"
+            hx-target="#task-{{ task.id }}"
+            hx-swap="outerHTML"
+            hx-headers='{"X-CSRFToken":"{{ csrf_token }}"}'>
+            Delete
+        </button>
+
+        {% if today %}
+            <button class="btn-success"
+                hx-post="{% url 'toggle_task' task.slug %}"
+                hx-target="#task-{{ task.id }}"
+                hx-swap="outerHTML"
+                hx-headers='{"X-CSRFToken":"{{ csrf_token }}"}'>
+
+                {% if task.completed %}
+                    Mark Incomplete
+                {% else %}
+                    Mark Complete
+                {% endif %}
+            </button>
+        {% endif %}
+    </div>
+</div>

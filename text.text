@@ -1,0 +1,83 @@
+
+..................celery redis............................
+
+sudo apt update
+sudo apt install redis-server
+sudo systemctl start redis-server
+sudo systemctl status redis-server
+redis-cli ping
+
+...............install celery.............................
+sudo apt install celery redis
+pip freeze > requirements.txt
+
+
+............install package...............................
+Step 4: Install packages
+redis-cli ping
+
+................celery settings.........................
+CELERY_BROKER_URL = "redis://127.0.0.1:6379/0"
+CELERY_RESULT_BACKEND = "redis://127.0.0.1:6379/0"
+CELERY_ACCEPT_CONTENT = ["json"]
+CELERY_TASK_SERIALIZER = "json"
+CELERY_RESULT_SERIALIZER = "json"
+CELERY_TIMEZONE = "Asia/Karachi"
+CELERY_BEAT_SCHEDULER = "django_celery_beat.schedulers:DatabaseScheduler"
+
+.............core/__init___....................
+from .celery import app as celery_app
+__all__ = ("celery_app",)
+
+.........server connnection/worker start.............
+celery -A core worker -l info
+
+.........celery.py................celery is distributed task queue
+import os
+from celery import Celery
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", "core.settings")
+app = Celery("core")
+app.config_from_object("django.conf:settings", namespace="CELERY")
+app.autodiscover_tasks()
+
+.............mail...............
+def send_test_email():
+    send_mail(
+        subject="Celery Test",
+        message="Congratulations! Your first Celery email is working.",
+        from_email=None,  # Uses DEFAULT_FROM_EMAIL
+        recipient_list=["your_email@example.com"],  # Replace with your email
+        fail_silently=False,
+    )
+
+
+
+ EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+
+EMAIL_HOST = "smtp.gmail.com"
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+
+EMAIL_HOST_USER = "your_email@gmail.com"
+EMAIL_HOST_PASSWORD = "your_app_password"
+
+DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
+
+
+.................celery beat..................
+pip install django-celery-beat
+python manage.py migrate django_celery_beat
+
+
+............crsf token for htmx..................
+    <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+
+    <script>
+        document.body.addEventListener('htmx:configRequest', (event) => {
+            event.detail.headers['X-CSRFToken'] =
+                '{{ csrf_token }}';
+        });
+    </script>
+
+    
+

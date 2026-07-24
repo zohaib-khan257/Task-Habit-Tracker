@@ -1,0 +1,41 @@
+<div id="habit-{{ habit.id }}" class="habit-card">
+    <div class="item-title">
+        <a href="{% url 'habits_detail' habit.slug %}">{{ habit.name }}</a>
+    </div>
+
+    <p class="item-meta">Streak: {{ habit.streak.streak_count }}</p>
+    <p class="item-meta">Priority: {{ habit.get_priority_display }}</p>
+
+    <div class="item-actions">
+        <button class="btn-secondary"
+            hx-get="{% url 'update_habit' habit.slug %}"
+            hx-target="#habit-{{ habit.id }}"
+            hx-swap="outerHTML">
+            Edit
+        </button>
+
+        <button class="btn-danger"
+            hx-delete="{% url 'delete_habit' habit.slug %}"
+            hx-target="#habit-{{ habit.id }}"
+            hx-swap="outerHTML"
+            hx-headers='{"X-CSRFToken":"{{ csrf_token }}"}'>
+            Delete
+        </button>
+
+        {% if today %}
+            <button class="btn-success"
+                hx-post="{% url 'toggle_habit' habit.slug %}"
+                hx-target="#habit-{{ habit.id }}"
+                hx-swap="outerHTML"
+                hx-headers='{"X-CSRFToken":"{{ csrf_token }}"}'>
+
+                {% if habit.completed %}
+                    Mark Incomplete
+                {% else %}
+                    Mark Complete
+                {% endif %}
+            </button>
+        {% endif %}
+    </div>
+</div>
+

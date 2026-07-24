@@ -1,0 +1,18 @@
+{% extends 'myproject/base.html' %}
+
+{% block title %}Update Profile{% endblock %}
+
+{% block content %}
+    <section class="content-card">
+        <div class="auth-header">
+            <h2 class="section-title">Update Profile</h2>
+            <p class="muted-text">Keep your profile information accurate and up to date.</p>
+        </div>
+
+        <form method="POST" action="{% url 'update_profile' profile.slug %}" class="form-card">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit" class="btn-primary">Update Profile</button>
+        </form>
+    </section>
+{% endblock %}

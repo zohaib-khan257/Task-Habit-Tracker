@@ -1,0 +1,18 @@
+{% extends 'myproject/base.html' %}
+
+{% block title %}Create Task{% endblock %}
+
+{% block content %}
+    <section class="content-card">
+        <div class="auth-header">
+            <h2 class="section-title">Create Task</h2>
+            <p class="muted-text">Plan your task with a clear schedule and priority.</p>
+        </div>
+
+        <form method="POST" class="form-card">
+            {% csrf_token %}
+            {{ tasks.as_p }}
+            <button type="submit" class="btn-primary">Create Task</button>
+        </form>
+    </section>
+{% endblock %}
